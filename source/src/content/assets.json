@@ -1,0 +1,9 @@
+[
+{"n":"画面の挿絵・器・建物・文様（SVG）","by":"本作品のために新規制作（コードで描画）","lic":"本作品の一部","note":"実物の文化財写真は使っていません。すべて創作の絵です。AI生成画像や写真を、文化財の実物として示してはいません。"},
+{"n":"効果音・太鼓・銅鐸の音","by":"ブラウザのWeb Audioでその場で合成","lic":"本作品の一部","note":"録音素材・既存の楽曲は使っていません。"},
+{"n":"BIZ UDPゴシック","by":"株式会社モリサワ","lic":"SIL Open Font License 1.1","note":"使用文字に絞って同梱。ライセンス文を添付。","u":"https://github.com/googlefonts/morisawa-biz-ud-gothic"},
+{"n":"しっぽり明朝","by":"FONTDASU","lic":"SIL Open Font License 1.1","note":"見出しに使用。使用文字に絞って同梱。ライセンス文を添付。","u":"https://github.com/fontdasu/ShipporiMincho"},
+{"n":"都道府県の地図","by":"Svg-maps / Victor Cazanave（@svg-maps/japan）","lic":"CC BY 4.0","note":"色分けと地域のまとまりを加えて使用。","u":"https://github.com/VictorCazanave/svg-maps"},
+{"n":"和歌の本文","by":"『古今和歌集』","lic":"著作権の保護期間満了","note":"表記は読みやすい形にととのえました。"},
+{"n":"React","by":"Meta ほか","lic":"MIT License","note":"画面の動作に使用。","u":"https://github.com/facebook/react"}
+]

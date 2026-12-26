@@ -1,0 +1,12 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Ic, Listen, Rb } from '../ui/kit'; import { t } from '../modules/LocalizationEngine'; import { stop } from '../modules/NarrationEngine';
+export const Nav = createContext<{ go: (r: string) => void; back: () => void; route: string }>({ go: () => {}, back: () => {}, route: '' });
+export const useNav = () => useContext(Nav);
+/** 画面の共通の枠。戻る・聞く・玄関・設定を、いつも同じ場所に置く */
+export function Page({ title, eraId = 0, say, children, hero, className = '' }: { title: string; eraId?: number; say: string; children: ReactNode; hero?: ReactNode; className?: string }) {
+  const n = useNav(), h = useRef<HTMLHeadingElement>(null); useEffect(() => { document.title = title.replace(/\{([^|]+)\|[^}]+\}/g, '$1') + '｜' + t('app.title'); window.scrollTo(0, 0); h.current?.focus({ preventScroll: true }); return stop; }, [title, n.route]);
+  return <div className={'page ' + className} data-era={eraId}>{hero && <div className="hero">{hero}</div>}<main><h1 tabIndex={-1} ref={h}><Rb s={title} /></h1>{children}</main><nav className="bar-b" aria-label={t('s.nav')}><button type="button" className="btn bar" onClick={n.back}><Ic k="back" /><span>{t('s.back')}</span></button><Listen text={title + '。' + say} compact /><button type="button" className="btn bar" onClick={() => n.go('')}><Ic k="home" /><span>{t('s.home')}</span></button><button type="button" className="btn bar" onClick={() => n.go('prefs')}><Ic k="gear" /><span>{t('s.prefs')}</span></button></nav></div>;
+}
+export const Row = ({ to, art, title, sub, mark, id }: { to: string; art?: ReactNode; title: string; sub?: string; mark?: string; id?: string }) => { const n = useNav(); return <button type="button" id={id} className="row" onClick={() => n.go(to)}>{art && <span className="row-art">{art}</span>}<span className="row-t"><b><Rb s={title} /></b>{sub && <small><Rb s={sub} /></small>}{mark && <em>{mark}</em>}</span><Ic k="right" /></button>; };
+export function Toast() { const [m, setM] = useState(''); useEffect(() => { let id = 0; const f = (e: any) => { setM(e.detail); clearTimeout(id); id = window.setTimeout(() => setM(''), 5200); }; document.addEventListener('say', f); return () => document.removeEventListener('say', f); }, []); return <div className="toast" role="status" aria-live="polite">{m && <p>{m}</p>}</div>; }
+export const say = (s: string) => document.dispatchEvent(new CustomEvent('say', { detail: s }));

@@ -1,0 +1,4 @@
+import type { ComponentType } from 'react'; import type { BP } from './types';
+import { Kumiko, Print, Restore, Tower, Wall } from './craft'; import { Bells, Camera, Edo, Emaki, Gears, Motif, Obsidian, Town, Wasan, Waka, Water } from './think'; import { Arrange, Compose, Kasane, Season, Shops, Taiko } from './make';
+/** レベルIDと盤面の対応表 */
+export const BOARDS: Record<string, ComponentType<BP>> = { kaen: (p) => <Restore {...p} kind="pot" />, kintsugi: (p) => <Restore {...p} kind="plate" />, kokuyo: Obsidian, suiro: Water, dotaku: Bells, gojuto: Tower, shosoin: Motif, emaki: Emaki, kasane: Kasane, waka: Waka, yohaku: (p) => <Compose {...p} kind="ink" />, rinpa: (p) => <Compose {...p} kind="rin" />, shakkei: (p) => <Arrange {...p} kind="garden" />, ippuku: (p) => <Arrange {...p} kind="tea" />, ishigaki: Wall, ukiyoe: Print, edo: Edo, wasan: Wasan, karakuri: Gears, anbako: Camera, shichijuni: Season, shotengai: Shops, bon: Taiko, machi: Town, kumiko: Kumiko };

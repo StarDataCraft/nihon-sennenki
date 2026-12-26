@@ -1,0 +1,31 @@
+{
+  "name": "nihon-sennenki",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "日本千年紀 ― 美と知の旅",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
+    "build:single": "vite build --config vite.single.config.ts",
+    "preview": "vite preview",
+    "fonts": "python3 scripts/subset_fonts.py",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^3.2.7"
+  }
+}

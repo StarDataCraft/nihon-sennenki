@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'; import fs from 'fs';
+import { LOGIC } from '../src/logic'; import { LEVELS, SRC, CONCEPTS } from '../src/modules/CulturalContentRegistry'; import { allStyles, artStyle, plannedIn, stylesIn, validate, CATEGORIES } from '../src/modules/JapaneseArtStyleRegistry'; import { ERAS, levelsOf, nextLevel } from '../src/modules/JapanHistoryAtlas'; import { PREFS, REGIONS } from '../src/modules/RegionalCultureAtlas'; import * as H from '../src/modules/HintEngine'; import * as A from '../src/modules/AdaptiveDifficultyEngine'; import { emptyProgress, migrate, readBackup, fromDataUrl } from '../src/modules/SaveAndRestore'; import * as E from '../src/modules/LevelEngine'; import { group, move, makeShow, upsert } from '../src/modules/MuseumCurator'; import { unlicensed } from '../src/modules/AssetLicenseRegistry'; import { koOf, KO, solarLongitude, today } from '../src/modules/Daily'; import { parse, plain, reading, t } from '../src/modules/LocalizationEngine'; import { toSpeech } from '../src/modules/NarrationEngine'; import { SCENES, toBooklet, blank, addFamily } from '../src/modules/MemoryAlbum'; import { normalize, SIZES } from '../src/modules/AccessibilitySettings';
+describe('収録内容', () => {
+  it('24以上の体験があり、すべてにロジック・三つの手がかり・注釈・問いがある', () => { expect(LEVELS.length).toBeGreaterThanOrEqual(24); for (const l of LEVELS) { expect(LOGIC[l.id], l.id).toBeTruthy(); expect(l.h).toHaveLength(3); expect(l.n.length).toBeGreaterThan(1); expect(l.q).toBeTruthy(); l.n.forEach((n) => n.s.forEach((s) => expect(SRC[s], s).toBeTruthy())); } });
+  it('十の時代すべてに二つ以上の体験がある', () => ERAS.forEach((e) => expect(levelsOf(e.id).length).toBeGreaterThan(1)));
+  it('しくみは8種類以上、美術表現は10種類以上', () => { expect(new Set(LEVELS.map((l) => l.eng)).size).toBeGreaterThanOrEqual(8); expect(new Set(LEVELS.flatMap((l) => l.st)).size).toBeGreaterThanOrEqual(10); });
+  it('47都道府県があり、地方は10', () => { expect(PREFS).toHaveLength(47); expect(Object.keys(REGIONS)).toHaveLength(10); PREFS.forEach((p) => p.lv.forEach((l) => expect(LOGIC[l]).toBeTruthy())); });
+  it('スタイルは必要な項目がそろい、完成済みと準備中が重ならない', () => { allStyles().forEach((s) => expect(validate(s), s.id).toEqual([])); LEVELS.forEach((l) => l.st.forEach((s) => expect(artStyle(s)).toBeTruthy())); CATEGORIES.forEach((c) => { const p = new Set(plannedIn(c.id)); stylesIn(c.id).forEach((s) => expect(p.has(s.n)).toBe(false)); }); });
+  it('美意識の言葉は18、回想の情景は6以上', () => { expect(CONCEPTS).toHaveLength(18); expect(SCENES.filter((s) => s.sc).length).toBeGreaterThanOrEqual(6); });
+  it('使う素材すべてに作者と利用条件がある', () => expect(unlicensed()).toEqual([]));
+  it('人を傷つける言い方や、医学的な効果の宣伝がない', () => { const all = ['locales/ja.json', 'content/levels.json', 'content/memory.json'].map((f) => fs.readFileSync('src/' + f, 'utf8')).join(''); for (const w of ['不正解', '失敗しました', '記憶力が', '遅すぎ', '認知年齢', '脳年齢', '認知症を予防', '認知症が改善']) expect(all.includes(w), w).toBe(false); });
+  it('出典はすべてhttps', () => Object.values(SRC).forEach((s) => expect(s.u).toMatch(/^https:\/\//)));
+});
+describe('ヒントと楽しみ方', () => {
+  it('ヒントは必ず一段ずつ、五段まで', () => { let h = H.noHint(); const s = [0]; for (let i = 0; i < 7; i++) { h = H.raise(h); s.push(h.stage); } expect(s).toEqual([0, 1, 2, 3, 4, 5, 5, 5]); expect([1, 2, 3].map((x) => H.showsTarget({ stage: x, offered: false }))).toEqual([false, false, true]); });
+  it('つまずきが続いたときだけ申し出て、断れば続けて出さない', () => { expect(H.shouldOffer(2, H.noHint())).toBe(false); expect(H.shouldOffer(3, H.noHint())).toBe(true); expect(H.shouldOffer(5, { stage: 0, offered: true })).toBe(false); });
+  it('活動ごとに別々に調整する', () => { let p = emptyProgress(); p = { ...p, ...A.record(p, 'math', 5, 9) }; expect(A.suggest(p, 'math', 1)).toBe('gentler'); expect(A.suggest(p, 'sound', 1)).toBeNull(); p = { ...p, ...A.choose(p, 'math', 0) }; expect(A.modeFor(p, 'math', 2)).toBe(0); expect(A.modeFor(p, 'sound', 2)).toBe(2); });
+});
+describe('進行と保存', () => {
+  it('一手戻し・中断・再開', () => { let x = E.start('gojuto', 0, 1); x = E.play(x, E.hintMove(x)); x = E.play(x, E.hintMove(x)); expect(x.s.built).toBe(2); expect(E.undo(x).s.built).toBe(1); const y = E.unpack(JSON.parse(JSON.stringify(E.pack(x))), 'gojuto')!; expect(y.s.built).toBe(2); expect(E.unpack({ id: 'gojuto', s: {} }, 'gojuto')).toBeNull(); });
+  it('こわれた記録でも開ける', () => { expect(migrate(null).done).toEqual({}); expect(migrate({ done: 'x', shows: 3, seen: ['a'] })).toMatchObject({ done: {}, shows: [], seen: ['a'] }); expect(normalize({ size: 9, rate: 99 })).toMatchObject({ size: 0, rate: 1.3 }); });
+  it('控えの形を確かめる', () => { expect(() => readBackup('{"app":"x"}')).toThrow(); expect(readBackup(JSON.stringify({ app: 'nihon-sennenki', progress: {}, memories: [1] })).memories).toEqual([1]); });
+  it('データURLを戻せる', async () => expect(await fromDataUrl('data:text/plain;base64,aGk=').text()).toBe('hi'));
+  it('本文の文字は22px以上', () => expect(Math.min(...SIZES)).toBeGreaterThanOrEqual(22));
+});
+describe('博物館と歳時記', () => {
+  it('分類と並べ替え', () => { expect(group(LEVELS, 'era')).toHaveLength(10); expect(move(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c']); expect(move(['a'], 0, -1)).toEqual(['a']); const s = makeShow('題', '', ['kaen'], 'q'); expect(upsert(upsert([], s), { ...s, title: '新' })).toHaveLength(1); });
+  it('家族の補足は、本人の言葉と分けて書き出す', async () => { const m = addFamily({ ...blank('dagashi', '問い'), text: '<script>' }, '孫', 'ほそく'); expect(m.text).toBe('<script>'); const h = await toBooklet([m], '題', { mine: '本人の言葉', family: '家族からの補足', audio: '' }); expect(h).not.toContain('<script>'); expect(h).toMatch(/家族からの補足（孫）/); });
+  it('次の旅は、まだのものから', () => { expect(nextLevel({}, 1).id).toBe(LEVELS[0].id); expect(nextLevel(Object.fromEntries(LEVELS.map((l, i) => [l.id, { at: i }])), 1).id).toBe(LEVELS[1].id); });
+});
+describe('暦と文字', () => {
+  it('七十二候は72あり、二十四節気の日付と合う', () => { expect(KO).toHaveLength(72); const f = (s: string) => koOf(new Date(s + 'T12:00:00+09:00')); expect(f('2026-12-22').n).toBe('乃東生'); expect(f('2026-12-21').sekki).toBe('大雪'); expect(f('2027-02-04').n).toBe('東風解凍'); expect(f('2027-02-03').sekki).toBe('大寒'); expect(f('2026-03-20').sekki).toBe('春分'); expect(f('2026-06-21').sekki).toBe('夏至'); expect(Math.abs(((solarLongitude(new Date('2026-03-20T14:46:00Z')) + 180) % 360) - 180)).toBeLessThan(0.02); });
+  it('一年のどの日にも、今日の楽しみがある', () => { for (let i = 0; i < 366; i++) { const d = today(new Date(Date.UTC(2027, 0, 1 + i, 3)), emptyProgress()); expect([d.item, d.waka, d.pattern, d.craft, d.science, d.pref, d.memory, d.show, d.ko.n].every(Boolean)).toBe(true); } });
+  it('ふりがなと読み上げ', () => { expect(plain('{火焔|かえん}のかけら')).toBe('火焔のかけら'); expect(reading('{火焔|かえん}のかけら')).toBe('かえんのかけら'); expect(parse('あ{漢|かん}い')).toHaveLength(3); expect(toSpeech('{匂|におい}と上の句')).toBe('においとかみのく'); });
+  it('画面で使う文字列のキーが、すべて用意されている', () => { const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(d + '/' + f.name) : /\.tsx?$/.test(f.name) ? [d + '/' + f.name] : [])); const miss = new Set<string>(); for (const f of walk('src')) for (const m of fs.readFileSync(f, 'utf8').matchAll(/['"]((?:[bmnclhs]|sj|wr|al|vo|dr|fa|pf|mu|sh|st|reg|his|day|home|ab|wd|er|w|k|a)\.[A-Za-z0-9.]*[A-Za-z0-9])['"]/g)) if (t(m[1]) === m[1] && !/^(b\.(ap|size)|pf\.rate|dr\.[cw]|fa\.t)$/.test(m[1])) miss.add(m[1]); expect([...miss]).toEqual([]); });
+});
