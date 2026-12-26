@@ -1,5 +1,5 @@
 /* 一度ひらいた後は、電波のない場所でも遊べるようにする */
-const V = 'sennenki-a4a716060e', FILES = ["./assets/biz-400-D0BB5n-I.woff2","./assets/biz-700-COauYg7A.woff2","./assets/index-CDDPvMzm.js","./assets/index-Dg1JQIBW.css","./assets/shippori-700-BvhILauq.woff2","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest"];
+const V = 'sennenki-3de4b01830', FILES = ["./assets/biz-400-Dp4acqgZ.woff2","./assets/biz-700-C14Nq-to.woff2","./assets/index-Cu-LCODy.js","./assets/index-DdgdtMp0.css","./assets/shippori-700-DUKrsX_K.woff2","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest"];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(['./', ...FILES])).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('sennenki-') && x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

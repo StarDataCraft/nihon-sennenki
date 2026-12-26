@@ -22,3 +22,10 @@
 ## 未検証
 
 iPhone Safari、Android Chrome、LINE内ブラウザ、タブレットの実機、日本国外からの接続、画面読み上げソフト（VoiceOver・TalkBack）。
+
+## 第二版の検証（2026年12月）
+
+- `npm test`：114件成功
+- `scripts/e2e-kiln.mjs`：お客さまの話と今日の器を、パソコン上の Chromium（390×844、360×640、360×740、390×700、1180×820、文字4段階）で最後まで操作。問題なし
+- `scripts/e2e-kiln-ways.mjs`：行き止まり、一手戻す、中断と再開、引っぱらない操作、前の版の記録
+- まだ試していないもの：iPhone・Android の実機、LINE の中での表示、高齢の方による試遊

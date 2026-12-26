@@ -5,9 +5,12 @@ export interface Progress {
   resume: Record<string, any>; works: Record<string, { state: any; at: number }>;
   activity: Record<string, { mode: Mode | null; log: { hint: number; miss: number }[] }>;
   shows: Exhibition[]; seen: string[]; visits: string[];
+  /** 工房：進行中の修理・客の記録・直した器の棚 */
+  kiln: Record<string, any>; shelf: Mended[];
 }
 export interface Exhibition { id: string; title: string; note: string; items: string[]; at: number }
-export const emptyProgress = (): Progress => ({ v: 1, started: false, done: {}, resume: {}, works: {}, activity: {}, shows: [], seen: [], visits: [] });
+export interface Mended { id: string; at: number; kind: 'guest' | 'daily'; level: 0 | 1 | 2; spec: any; words?: string }
+export const emptyProgress = (): Progress => ({ v: 1, started: false, done: {}, resume: {}, works: {}, activity: {}, shows: [], seen: [], visits: [], kiln: {}, shelf: [] });
 const KEY = 'sennenki.progress';
 let memoryOnly: Record<string, string> = {};
 export const ls = {
